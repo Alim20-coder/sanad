@@ -216,6 +216,9 @@
         closeDrawer();
         closeWaModal();
         closeOffersModal();
+        if (typeof window.__closeSanadAssistant === 'function') {
+          window.__closeSanadAssistant();
+        }
       }
     });
   }
@@ -529,6 +532,219 @@
     });
   }
 
+  /* 11. Welcome Virtual & Voice Assistant (Arabic Saudi TTS) */
+  function initWelcomeAssistant() {
+    const services = cfg.services ? Object.values(cfg.services) : [];
+    const mainPhone = cfg.mainPhone || '+966561577236';
+    const displayPhone = mainPhone.replace(/^\+966/, '0');
+
+    const welcomeScript =
+      'يا هلا ومرحبا بك في شركة سَنَد بالرياض! ليه تتعب نفسك وتدور على أكثر من شركة؟ كل اللي تحتاجه بمكان واحد: نقل العفش، تخزين الأثاث، نقل الشركات والفنادق، فك وتركيب وصيانة المكيفات، تمديد النحاس، النظافة الشاملة، وعزل الخزانات والأسطح. اختر الخدمة اللي تحتاجها الحين أو تواصل معنا مباشرة.';
+
+    // Floating virtual assistant button
+    const fab = document.createElement('button');
+    fab.type = 'button';
+    fab.className = 'assistant-fab';
+    fab.setAttribute('aria-label', 'فتح مساعد سَنَد الصوتي');
+    fab.innerHTML = `
+      <span class="assistant-fab__avatar" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      </span>
+      <span>مساعد سَنَد الصوتي</span>
+    `;
+
+    // Welcome Assistant Modal
+    const modal = document.createElement('div');
+    modal.id = 'sanadAssistantModal';
+    modal.className = 'assistant-modal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-modal', 'true');
+    modal.setAttribute('aria-labelledby', 'assistantModalTitle');
+    modal.setAttribute('aria-hidden', 'true');
+
+    const pillsHtml = services
+      .map(
+        (s) =>
+          `<a href="${s.url}" class="assistant-pill" data-assistant-service="${s.id}"><span>✓</span><span>${s.title.replace(' بالرياض', '')}</span></a>`
+      )
+      .join('');
+
+    modal.innerHTML = `
+      <div class="assistant-modal__card">
+        <div class="assistant-modal__hero">
+          <button type="button" class="assistant-modal__close" data-close-assistant aria-label="إغلاق">✕</button>
+          <div class="assistant-modal__logo-box">
+            <img src="images/logo.webp" alt="شعار سَنَد - Sanad" width="190" height="83" />
+          </div>
+          <p class="assistant-modal__tagline">سَنَد.. كل خدماتك بمكان واحد بالرياض</p>
+          <span class="assistant-modal__subpill">نقل عفش • تخزين • مكيفات • نحاس • نظافة • عزل</span>
+        </div>
+
+        <div class="assistant-modal__body">
+          <h2 id="assistantModalTitle" class="assistant-modal__title">
+            ليه تتعب نفسك وتدور على أكثر من شركة؟ <span>كل اللي تحتاجه عند سَنَد!</span>
+          </h2>
+          <p class="assistant-modal__desc">
+            تبي تنقل عفشك، تخزّن أثاثك، تفك أو تصيّن مكيفاتك، تأسس نحاس، أو تحتاج نظافة وعزل خزانات وأسطح؟ في سَنَد تلقى 8 أقسام متخصصة بالرياض بمكان واحد. اختر خدمتك الحين وانتقل لقسمها مباشرة:
+          </p>
+
+          <div class="assistant-voice-bar" id="assistantVoiceBar">
+            <button type="button" class="assistant-voice-btn" id="assistantVoiceBtn">
+              <span id="assistantVoiceIcon">🔊</span>
+              <span id="assistantVoiceLabel">استمع للترحيب الصوتي</span>
+            </button>
+            <div class="assistant-voice-waves" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+            <span class="assistant-voice-status" id="assistantVoiceStatus">صوت عربي</span>
+          </div>
+
+          <div class="assistant-services-pills">
+            ${pillsHtml}
+          </div>
+
+          <div class="assistant-modal__actions">
+            <a href="tel:${mainPhone}" class="btn btn-primary">📞 اتصل الحين</a>
+            <a href="${buildWaUrl(cfg.mainWhatsapp, cfg.mainMessage)}" target="_blank" rel="noopener noreferrer" class="btn btn-call">💬 واتساب</a>
+          </div>
+
+          <div class="assistant-modal__phone">
+            تواصل معنا وخذ السعر والموعد اللي يناسبك
+            <strong>${displayPhone}</strong>
+          </div>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(fab);
+    document.body.appendChild(modal);
+
+    const voiceBar = modal.querySelector('#assistantVoiceBar');
+    const voiceBtn = modal.querySelector('#assistantVoiceBtn');
+    const voiceIcon = modal.querySelector('#assistantVoiceIcon');
+    const voiceLabel = modal.querySelector('#assistantVoiceLabel');
+    const voiceStatus = modal.querySelector('#assistantVoiceStatus');
+
+    const audio = new Audio('audio/welcome.mp3');
+    audio.preload = 'auto';
+
+    let isSpeaking = false;
+    let hasSpokenOnce = false;
+    let gestureArmed = false;
+
+    function setSpeakingUI(active, statusMsg) {
+      isSpeaking = active;
+      voiceBar.classList.toggle('is-speaking', active);
+      voiceBtn.classList.toggle('is-speaking', active);
+      voiceIcon.textContent = active ? '⏸' : '🔊';
+      voiceLabel.textContent = active ? 'إيقاف الصوت' : 'استمع للترحيب الصوتي';
+      if (statusMsg) voiceStatus.textContent = statusMsg;
+    }
+
+    function stopSpeech() {
+      try {
+        audio.pause();
+        audio.currentTime = 0;
+      } catch (_) {}
+      setSpeakingUI(false, 'صوت سعودي');
+    }
+
+    function armFirstGestureSpeech() {
+      if (gestureArmed || hasSpokenOnce) return;
+      gestureArmed = true;
+      setSpeakingUI(false, 'اضغط في أي مكان للتشغيل');
+
+      const onFirstGesture = () => {
+        gestureArmed = false;
+        if (!hasSpokenOnce && modal.classList.contains('is-open')) {
+          speakText();
+        }
+      };
+
+      document.addEventListener('pointerdown', onFirstGesture, { once: true, capture: true });
+      document.addEventListener('touchstart', onFirstGesture, { once: true, capture: true });
+      document.addEventListener('keydown', onFirstGesture, { once: true, capture: true });
+    }
+
+    function speakText() {
+      try {
+        audio.currentTime = 0;
+        const playPromise = audio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise
+            .then(() => {
+              hasSpokenOnce = true;
+              setSpeakingUI(true, 'يتحدث الآن...');
+            })
+            .catch(() => {
+              armFirstGestureSpeech();
+            });
+        } else {
+          hasSpokenOnce = true;
+          setSpeakingUI(true, 'يتحدث الآن...');
+        }
+      } catch (_) {
+        armFirstGestureSpeech();
+      }
+    }
+
+    audio.addEventListener('ended', () => {
+      setSpeakingUI(false, 'صوت سعودي');
+    });
+
+    audio.addEventListener('pause', () => {
+      if (!audio.ended) {
+        setSpeakingUI(false, 'صوت سعودي');
+      }
+    });
+
+    function openAssistant(autoSpeak) {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      try {
+        sessionStorage.setItem('sanad_assistant_seen', '1');
+      } catch (_) {}
+      if (autoSpeak) {
+        speakText();
+      }
+    }
+
+    function closeAssistant() {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+      stopSpeech();
+    }
+
+    window.__closeSanadAssistant = closeAssistant;
+
+    fab.addEventListener('click', () => openAssistant(true));
+    modal.querySelector('[data-close-assistant]').addEventListener('click', closeAssistant);
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeAssistant();
+    });
+
+    voiceBtn.addEventListener('click', () => {
+      if (isSpeaking) {
+        stopSpeech();
+      } else {
+        speakText();
+      }
+    });
+
+    // Auto-open immediately on main site entry and attempt automatic playback
+    const isHomePage = /(?:^|\/)(?:index\.html)?$/i.test(window.location.pathname || '');
+    let seen = false;
+    try {
+      seen = sessionStorage.getItem('sanad_assistant_seen') === '1';
+    } catch (_) {}
+
+    if (isHomePage || !seen) {
+      openAssistant(true);
+    }
+  }
+
   /* Boot */
   document.addEventListener('DOMContentLoaded', () => {
     hydrateContactLinks();
@@ -543,5 +759,6 @@
     hydrateServiceOffers();
     initServiceOffersModal();
     initOffersPageFilter();
+    initWelcomeAssistant();
   });
 })();
