@@ -215,6 +215,7 @@
       if (e.key === 'Escape') {
         closeDrawer();
         closeWaModal();
+        closeOffersModal();
       }
     });
   }
@@ -401,6 +402,133 @@
     });
   }
 
+  /* 10. Per-Service Offers Rendering & Service Offers Modal */
+  function createOfferCardElement(offer, svc) {
+    const card = document.createElement('article');
+    card.className = 'offer-card';
+
+    const top = document.createElement('div');
+    top.className = 'offer-card__top';
+
+    const badge = document.createElement('span');
+    badge.className = 'offer-card__badge';
+    badge.textContent = offer.badge || 'عرض خاص';
+
+    const discount = document.createElement('span');
+    discount.className = 'offer-card__discount';
+    discount.textContent = offer.discount || 'خصم حصري';
+
+    top.appendChild(badge);
+    top.appendChild(discount);
+
+    const body = document.createElement('div');
+    const title = document.createElement('h3');
+    title.className = 'offer-card__title';
+    title.textContent = offer.title;
+
+    const desc = document.createElement('p');
+    desc.className = 'offer-card__desc';
+    desc.textContent = offer.desc;
+
+    body.appendChild(top);
+    body.appendChild(title);
+    body.appendChild(desc);
+
+    const cta = document.createElement('a');
+    cta.className = 'btn btn-whatsapp offer-card__cta';
+    cta.href = buildWaUrl(svc.whatsapp, offer.waText || svc.message);
+    cta.target = '_blank';
+    cta.rel = 'noopener noreferrer';
+    cta.textContent = 'احجز العرض عبر واتساب القسم ←';
+
+    card.appendChild(body);
+    card.appendChild(cta);
+    return card;
+  }
+
+  function hydrateServiceOffers() {
+    document.querySelectorAll('[data-service-offers]').forEach((container) => {
+      const key = container.getAttribute('data-service-offers') || document.body.getAttribute('data-service-theme');
+      const svc = cfg.services && cfg.services[key];
+      if (!svc || !Array.isArray(svc.offers)) return;
+      container.innerHTML = '';
+      svc.offers.forEach((offer) => {
+        container.appendChild(createOfferCardElement(offer, svc));
+      });
+    });
+  }
+
+  function closeOffersModal() {
+    const modal = document.getElementById('serviceOffersModal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+  }
+
+  function openOffersModal(serviceKey) {
+    const modal = document.getElementById('serviceOffersModal');
+    const svc = cfg.services && cfg.services[serviceKey];
+    if (!modal || !svc) return;
+
+    modal.setAttribute('data-service-theme', serviceKey);
+    const titleEl = modal.querySelector('#offersModalTitle');
+    const subEl = modal.querySelector('#offersModalSub');
+    const listEl = modal.querySelector('#serviceOffersList');
+    const pageLink = modal.querySelector('#offersModalPageLink');
+
+    if (titleEl) titleEl.textContent = `عروض قسم: ${svc.title}`;
+    if (subEl) subEl.textContent = `اختر العرض المناسب واحجز مباشرة مع فريق ${svc.title} عبر الواتساب:`;
+    if (pageLink) pageLink.setAttribute('href', svc.url || '#');
+
+    if (listEl && Array.isArray(svc.offers)) {
+      listEl.innerHTML = '';
+      svc.offers.forEach((offer) => {
+        listEl.appendChild(createOfferCardElement(offer, svc));
+      });
+    }
+
+    modal.classList.add('is-open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function initServiceOffersModal() {
+    const modal = document.getElementById('serviceOffersModal');
+    document.querySelectorAll('[data-open-offers]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const key = btn.getAttribute('data-open-offers');
+        openOffersModal(key);
+      });
+    });
+
+    if (!modal) return;
+    modal.querySelectorAll('[data-close-offers-modal]').forEach((btn) => {
+      btn.addEventListener('click', closeOffersModal);
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeOffersModal();
+    });
+  }
+
+  function initOffersPageFilter() {
+    const filterBtns = document.querySelectorAll('[data-offers-filter]');
+    const groups = document.querySelectorAll('[data-offers-group]');
+    if (!filterBtns.length || !groups.length) return;
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-offers-filter');
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        groups.forEach((group) => {
+          const key = group.getAttribute('data-offers-group');
+          group.hidden = target !== 'all' && key !== target;
+        });
+      });
+    });
+  }
+
   /* Boot */
   document.addEventListener('DOMContentLoaded', () => {
     hydrateContactLinks();
@@ -412,5 +540,8 @@
     initFaqAccordions();
     initQuoteComposer();
     initWaDirectoryModal();
+    hydrateServiceOffers();
+    initServiceOffersModal();
+    initOffersPageFilter();
   });
 })();

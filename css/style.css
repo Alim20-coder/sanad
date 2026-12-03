@@ -1715,6 +1715,12 @@ p:last-child {
   color: #101916;
 }
 
+.fab-btn--offers {
+  background: linear-gradient(135deg, #0B3B32, #125447);
+  color: #FFFFFF;
+  border: 1px solid rgba(226, 162, 77, 0.45);
+}
+
 .fab-btn--top {
   width: 44px;
   height: 44px;
@@ -1752,6 +1758,299 @@ p:last-child {
   flex: 1;
   padding: 12px 14px;
   font-size: 0.92rem;
+}
+
+/* ---------- Mobile Bottom Navigation Bar (Matching Reference Concept) ---------- */
+.mobile-bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0;
+  inset-inline: 0;
+  z-index: 985;
+  background: #FFFFFF;
+  border-radius: 26px 26px 0 0;
+  border-top: 1px solid rgba(11, 59, 50, 0.08);
+  box-shadow: 0 -10px 32px rgba(6, 36, 31, 0.14);
+  padding: 8px 10px max(10px, env(safe-area-inset-bottom));
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 4px;
+}
+
+.mobile-bottom-nav__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  color: var(--ink-strong);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: color var(--dur-fast) ease, background-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+
+.mobile-bottom-nav__item svg {
+  width: 23px;
+  height: 23px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mobile-bottom-nav__item:hover,
+.mobile-bottom-nav__item:focus-visible {
+  color: var(--color-accent);
+  background: rgba(200, 130, 43, 0.08);
+}
+
+.mobile-bottom-nav__item:active {
+  transform: scale(0.95);
+}
+
+.mobile-bottom-nav__item--wa svg {
+  color: var(--wa-green);
+}
+
+.mobile-bottom-nav__offers-wrap {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-inline: 4px;
+}
+
+.mobile-bottom-nav__offers {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #D99B43, var(--color-accent));
+  border: 5px solid #FFFFFF;
+  color: #FFFFFF;
+  font-size: 0.92rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  text-decoration: none;
+  box-shadow: 0 10px 26px rgba(200, 130, 43, 0.38);
+  transform: translateY(-20px);
+  margin-bottom: -14px;
+  transition: transform var(--dur-move) var(--ease-ui), box-shadow var(--dur-fast) ease;
+}
+
+.mobile-bottom-nav__offers:hover,
+.mobile-bottom-nav__offers:focus-visible {
+  transform: translateY(-23px) scale(1.04);
+  box-shadow: 0 14px 30px rgba(200, 130, 43, 0.48);
+  color: #FFFFFF;
+}
+
+.mobile-bottom-nav__offers:active {
+  transform: translateY(-18px) scale(0.96);
+}
+
+/* ---------- Nav Offers Pill & Per-Service Offers Grid ---------- */
+.nav-link--offers {
+  background: rgba(200, 130, 43, 0.12);
+  color: var(--color-accent) !important;
+  border: 1px solid rgba(200, 130, 43, 0.28);
+  font-weight: 800 !important;
+}
+
+.nav-link--offers:hover {
+  background: var(--color-accent);
+  color: #FFFFFF !important;
+}
+
+.bento-card__offers-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius-sm);
+  background: var(--theme-tint);
+  border: 1px dashed var(--theme-accent);
+}
+
+.bento-card__offers-tag {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bento-card__offers-btn {
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--theme-accent);
+  color: #FFFFFF;
+  font-size: 0.8rem;
+  font-weight: 800;
+  border: 0;
+  cursor: pointer;
+  transition: transform var(--dur-fast) ease, opacity var(--dur-fast) ease;
+}
+
+.bento-card__offers-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.94;
+}
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.offers-grid--modal {
+  grid-template-columns: 1fr;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.offer-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-top: 4px solid var(--theme-accent);
+  border-radius: var(--radius-md);
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--dur-move) var(--ease-ui), box-shadow var(--dur-fast) ease;
+}
+
+.offer-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+}
+
+.offer-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.offer-card__badge {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+  background: var(--bg-subtle);
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+}
+
+.offer-card__discount {
+  font-size: 0.82rem;
+  font-weight: 900;
+  color: var(--theme-accent);
+  background: var(--theme-tint);
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.offer-card__title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  color: var(--ink-strong);
+  margin-bottom: 8px;
+}
+
+.offer-card__desc {
+  font-size: 0.92rem;
+  color: var(--ink-body);
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+
+.offer-card__cta {
+  width: 100%;
+  justify-content: center;
+}
+
+/* ---------- Dedicated Offers Page (offers.html) ---------- */
+.offers-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin-bottom: 36px;
+}
+
+.offers-filter-btn {
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--ink-strong);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all var(--dur-fast) ease;
+}
+
+.offers-filter-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.offers-filter-btn.is-active {
+  background: var(--color-primary);
+  color: #FFFFFF;
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.offers-service-group {
+  padding: 28px;
+  margin-bottom: 28px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.offers-service-group[hidden] {
+  display: none;
+}
+
+.offers-service-group__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 20px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.offers-service-group__num {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--theme-tint);
+  color: var(--theme-accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  margin-bottom: 6px;
 }
 
 /* ---------- Service WhatsApp Directory Modal (Home / Articles) ---------- */
@@ -1864,6 +2163,9 @@ p:last-child {
   .related-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  .offers-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .geo-facts-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -1880,6 +2182,7 @@ p:last-child {
 .process-grid > *,
 .showcase-grid > *,
 .related-grid > *,
+.offers-grid > *,
 .footer-grid > *,
 .wa-composer__grid > *,
 .geo-facts-grid > * {
@@ -1897,8 +2200,10 @@ p:last-child {
   }
   .brand-sub { display: none; }
   .fab-dock { display: none; }
-  .mobile-sticky-cta { display: flex; }
-  body { padding-bottom: 72px; }
+  .mobile-sticky-cta { display: none; }
+  .mobile-bottom-nav { display: grid; }
+  body { padding-bottom: 88px; }
+  .offers-grid { grid-template-columns: 1fr; }
   .btn {
     white-space: normal;
     text-align: center;
